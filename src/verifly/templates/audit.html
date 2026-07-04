@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifly — EU AI Act Art. 50 self-audit</title>
+  <meta name="description" content="Free EU AI Act Article 50 self-audit: answer a few questions, get your transparency gaps and deadlines before Aug 2, 2026. No signup, nothing stored beyond the seal.">
+  <meta property="og:title" content="Verifly — EU AI Act Art. 50 self-audit">
+  <meta property="og:description" content="Check your AI transparency gaps in 2 minutes. Art. 50 applies from Aug 2, 2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://verifly.eu/audit">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 6vh auto; padding: 0 1rem; }
+    h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+    p.sub { opacity: .65; margin-top: 0; }
+    fieldset { border: 1px solid rgba(127,127,127,.4); border-radius: 10px; margin: 1rem 0; padding: .8rem 1.1rem; }
+    legend { opacity: .7; padding: 0 .4rem; }
+    label { display: block; margin: .35rem 0; }
+    .hidden { display: none; }
+    button { font-size: 1rem; padding: .55rem 1.4rem; border-radius: 8px; cursor: pointer; }
+    #out { margin-top: 1.5rem; }
+    .card { border: 1px solid rgba(127,127,127,.4); border-radius: 10px; padding: 1rem 1.2rem; margin: .6rem 0; }
+    .GAP { border-left: 4px solid #c62828; } .OK { border-left: 4px solid #1a8a3a; }
+    .NA { border-left: 4px solid #b8860b; }
+    .status { font-weight: 700; } .GAP .status { color: #c62828; }
+    .OK .status { color: #1a8a3a; } .NA .status { color: #b8860b; }
+    .count { font-size: 1.3rem; font-weight: 700; }
+    .disc { opacity: .6; font-size: .9rem; margin-top: 1.2rem; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .5rem 0 0; }
+    dt { opacity: .6; } dd { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>Verifly — Art. 50 self-audit</h1>
+  <p class="sub">Answer a few questions. Get your EU AI Act transparency gaps, deadlines, and a 90-day seal.</p>
+  <p class="sub">Want to check a file's provenance instead? <a href="/">Verify a file</a>.</p>
+
+  <form id="f">
+    <fieldset>
+      <legend>Your role</legend>
+      <label><input type="radio" name="role" value="deployer"> Deployer — I use / publish AI output</label>
+      <label><input type="radio" name="role" value="provider"> Provider — I build a generative AI system</label>
+      <label><input type="radio" name="role" value="both"> Both</label>
+    </fieldset>
+
+    <fieldset id="sec-deployer" class="hidden">
+      <legend>Deployer obligations (50.1 / 50.4)</legend>
+      <label><input type="checkbox" name="chatbot" value="true"> Users interact with a chatbot / AI assistant</label>
+      <label class="sub"><input type="checkbox" name="chatbot_disclosed" value="true"> &nbsp;…and they are told it is an AI at first contact</label>
+      <label><input type="checkbox" name="publishes_ai_media" value="true"> I publish AI-generated/altered media or public-interest text</label>
+      <label class="sub"><input type="checkbox" name="publish_exception" value="true"> &nbsp;…it is art/satire, or text under human editorial control</label>
+    </fieldset>
+
+    <fieldset id="sec-provider" class="hidden">
+      <legend>Provider obligations (50.2)</legend>
+      <label><input type="checkbox" name="generates" value="true"> My product generates synthetic content for people</label>
+      <div id="modblock" class="hidden">
+        <p class="sub">Which modalities, and how?</p>
+        <div id="mods"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Other</legend>
+      <label><input type="checkbox" name="emotion_recognition" value="true"> I operate emotion-recognition / biometric categorisation</label>
+      <label>Organisation (optional) <input type="text" name="org"></label>
+      <label>Email for your seal (optional) <input type="email" name="email"></label>
+    </fieldset>
+
+    <button type="submit">Run audit</button>
+  </form>
+
+  <div id="out"></div>
+  <p class="disc">Self-assessment tool, not legal advice. Verifly does not legally certify compliance.</p>
+
+<script>
+const MODS = ['text', 'image', 'audio', 'video'];
+const f = document.getElementById('f');
+const out = document.getElementById('out');
+
+function show(el, on) { el.classList.toggle('hidden', !on); }
+function role() { return (f.querySelector('input[name=role]:checked') || {}).value; }
+
+// Build per-modality controls once.
+document.getElementById('mods').innerHTML = MODS.map(m => `
+  <fieldset>
+    <legend><label><input type="checkbox" name="modalities" value="${m}"> ${m}</label></legend>
+    <label class="sub">Generation:
+      <select name="modality_${m}_generation">
+        <option value="full">full (substantial)</option>
+        <option value="assistive">assistive (minor edits)</option>
+      </select></label>
+    <label class="sub"><input type="checkbox" name="modality_${m}_marked" value="true"> already machine-readable marked (C2PA)</label>
+  </fieldset>`).join('');
+
+function sync() {
+  const r = role();
+  show(document.getElementById('sec-deployer'), r === 'deployer' || r === 'both');
+  show(document.getElementById('sec-provider'), r === 'provider' || r === 'both');
+  show(document.getElementById('modblock'), f.generates && f.generates.checked);
+}
+f.addEventListener('change', sync);
+
+const LABEL = { GAP: 'GAP', OK: 'OK', 'N/A': 'N/A' };
+const CLS = { GAP: 'GAP', OK: 'OK', 'N/A': 'NA' };
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  out.innerHTML = '<p>Auditing…</p>';
+  let j;
+  try { j = await (await fetch('/audit', { method: 'POST', body: new FormData(f) })).json(); }
+  catch { out.innerHTML = '<p class="GAP">Request failed.</p>'; return; }
+  render(j);
+});
+
+function render(j) {
+  const rep = j.report;
+  const cards = rep.gaps.map(g => `
+    <div class="card ${CLS[g.status]}">
+      <span class="status">${LABEL[g.status]}</span> — <b>${esc(g.rule_id)}</b>
+      <dl>
+        <dt>Law</dt><dd>${esc(g.law_text)}</dd>
+        ${g.status === 'GAP' ? `<dt>Fix</dt><dd>${esc(g.remedy)}</dd>
+        <dt>Deadline</dt><dd>${esc(g.deadline)}</dd>
+        <dt>Exposure</dt><dd>${esc(g.fine_exposure)}</dd>` : ''}
+        ${g.note ? `<dt>Note</dt><dd>${esc(g.note)}</dd>` : ''}
+      </dl>
+    </div>`).join('');
+  out.innerHTML = `
+    <p class="count">${rep.gap_count} gap${rep.gap_count === 1 ? '' : 's'} found</p>
+    ${cards || '<p>No obligations triggered by your answers.</p>'}
+    <div class="card"><b>Your seal:</b> <a href="/seal/${esc(j.seal_id)}">/seal/${esc(j.seal_id)}</a> — valid 90 days.</div>
+    <p class="disc">${esc(j.disclaimer)}</p>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+# EU AI Act Article 50 transparency obligations, expressed as data.
+# Each entry maps to a verifly.compliance.models.Rule.
+# fine_exposure: Art. 99 caps. deadline: 2026-08-02 general; existing GenAI has a
+# transitional grace to 2026-12-02 (noted in law_text where relevant).
+
+- id: art-50-1
+  applies_to: deployer
+  law_text: >
+    Art. 50(1): operators of an AI system intended to interact directly with
+    natural persons must ensure the persons are informed that they are
+    interacting with an AI system, unless it is obvious to a reasonably
+    well-informed person.
+  remedy: >
+    Show a clear "you are talking to an AI" notice at the first interaction of
+    every chatbot / virtual assistant entry point.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "obvious to a reasonably well-informed person; law-enforcement use"
+
+- id: art-50-4
+  applies_to: deployer
+  law_text: >
+    Art. 50(4): deployers of an AI system that generates or manipulates image,
+    audio or video content constituting a deep fake, or text published to inform
+    the public on matters of public interest, must disclose that the content is
+    artificially generated or manipulated.
+  remedy: >
+    Add a visible "AI-generated / AI-manipulated" disclosure to every published
+    deepfake or AI-altered media item.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: >
+    art/satire/fiction (limited disclosure preserving the work); text under
+    human editorial control and responsibility; law-enforcement use
+
+- id: art-50-2-text
+  applies_to: provider
+  law_text: >
+    Art. 50(2): providers of generative AI must mark synthetic text output in a
+    machine-readable format, detectable as artificially generated or
+    manipulated, effective, interoperable, robust and reliable. Existing systems
+    have a transitional grace until 2026-12-02.
+  remedy: >
+    Embed a machine-readable marker (e.g. C2PA digitalSourceType
+    trainedAlgorithmicMedia / metadata or watermark) in generated text; confirm
+    it reads back via Verifly /verify.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "assistive editing that does not substantially alter the input"
+
+- id: art-50-2-image
+  applies_to: provider
+  law_text: >
+    Art. 50(2): providers of generative AI must mark synthetic image output in a
+    machine-readable format, detectable as artificially generated or
+    manipulated, effective, interoperable, robust and reliable. Existing systems
+    have a transitional grace until 2026-12-02.
+  remedy: >
+    Embed C2PA digitalSourceType (trainedAlgorithmicMedia) provenance in
+    generated images; confirm it reads back via Verifly /verify.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "assistive editing that does not substantially alter the input"
+
+- id: art-50-2-audio
+  applies_to: provider
+  law_text: >
+    Art. 50(2): providers of generative AI must mark synthetic audio output in a
+    machine-readable format, detectable as artificially generated or
+    manipulated, effective, interoperable, robust and reliable. Existing systems
+    have a transitional grace until 2026-12-02.
+  remedy: >
+    Embed a machine-readable marker (C2PA / watermark) in generated audio;
+    confirm it reads back via Verifly /verify.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "assistive editing that does not substantially alter the input"
+
+- id: art-50-2-video
+  applies_to: provider
+  law_text: >
+    Art. 50(2): providers of generative AI must mark synthetic video output in a
+    machine-readable format, detectable as artificially generated or
+    manipulated, effective, interoperable, robust and reliable. Existing systems
+    have a transitional grace until 2026-12-02.
+  remedy: >
+    Embed C2PA digitalSourceType (trainedAlgorithmicMedia) provenance in
+    generated video; confirm it reads back via Verifly /verify.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "assistive editing that does not substantially alter the input"
+
+- id: art-50-3
+  applies_to: deployer
+  law_text: >
+    Art. 50(3): deployers of an emotion-recognition or biometric-categorisation
+    system must inform the natural persons exposed to it of its operation.
+  remedy: >
+    Notify exposed persons that an emotion-recognition / biometric
+    categorisation system is in operation, and process data per the GDPR.
+  deadline: "2026-08-02"
+  fine_exposure: "up to €15M or 3% of worldwide annual turnover (Art. 99)"
+  exception: "law-enforcement use permitted by law with safeguards"

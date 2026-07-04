@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifly — verify anything</title>
+  <meta name="description" content="Free neutral C2PA verifier and EU AI Act Article 50 compliance checker. Drop a file, see its cryptographic provenance — AI-generated or not. Nothing is stored.">
+  <meta property="og:title" content="Verifly — verify anything">
+  <meta property="og:description" content="Neutral C2PA verifier + EU AI Act Art. 50 gap check. We read the file, report the facts, and keep nothing.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://verifly.eu/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 8vh auto; padding: 0 1rem; }
+    h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+    p.sub { opacity: .65; margin-top: 0; }
+    #drop { border: 2px dashed currentColor; border-radius: 12px; padding: 2.5rem 1rem;
+            text-align: center; cursor: pointer; opacity: .8; transition: .15s; }
+    #drop.over { opacity: 1; background: rgba(127,127,127,.08); }
+    #out { margin-top: 1.5rem; }
+    .card { border: 1px solid rgba(127,127,127,.4); border-radius: 10px; padding: 1rem 1.2rem; }
+    .verdict { font-size: 1.3rem; font-weight: 700; }
+    .VALID { color: #1a8a3a; } .INVALID, .ERROR { color: #c62828; }
+    .NO_MANIFEST { opacity: .6; } .UNSUPPORTED { color: #b8860b; }
+    .origin { display: inline-block; font-size: 1.05rem; font-weight: 700; margin-top: .5rem; padding: .2rem .6rem;
+              border-radius: 8px; border: 1px solid currentColor; }
+    .ai { color: #9333ea; } .human { color: #0e7490; } .unknown { color: #777; }
+    .origin small { font-weight: 400; opacity: .7; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .9rem; margin: .8rem 0 0; }
+    dt { opacity: .6; } dd { margin: 0; }
+    .deadline { border-left: 4px solid #b45309; padding: .5rem .9rem; margin: 1rem 0;
+                background: rgba(180,83,9,.07); border-radius: 0 8px 8px 0; }
+    footer { margin-top: 3rem; opacity: .55; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Verifly</h1>
+  <p class="sub">Neutral C2PA verifier. We read the file, report the facts, and keep nothing.</p>
+  <p class="deadline">EU AI Act Art. 50 applies from <strong>Aug 2, 2026</strong>.
+    Publishing AI content? <a href="/audit">Check your transparency gaps in 2 minutes</a>.</p>
+
+  <div id="drop">Drop a file here or click to choose<input id="file" type="file" hidden></div>
+  <div id="out"></div>
+
+  <footer>Neutral by design — we read, we report, we store nothing.
+    · <a href="https://github.com/davidsuarko-droid/verifly">Source (AGPL-3.0)</a></footer>
+
+<script>
+const drop = document.getElementById('drop');
+const input = document.getElementById('file');
+const out = document.getElementById('out');
+
+drop.onclick = () => input.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) send(e.dataTransfer.files[0]); };
+input.onchange = () => input.files[0] && send(input.files[0]);
+
+async function send(file) {
+  out.innerHTML = '<p>Verifying…</p>';
+  const fd = new FormData();
+  fd.append('file', file);
+  let r;
+  try { r = await (await fetch('/verify', { method: 'POST', body: fd })).json(); }
+  catch { out.innerHTML = '<p class="INVALID">Request failed.</p>'; return; }
+  if (r.error) { out.innerHTML = `<div class="card"><span class="verdict UNSUPPORTED">${r.error}</span></div>`; return; }
+  render(r);
+}
+
+function row(label, val) { return val ? `<dt>${label}</dt><dd>${esc(val)}</dd>` : ''; }
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+const ORIGIN = {
+  'ai-generated': ['AI-generated', 'ai'],
+  'human-created': ['Human-created', 'human'],
+  'unknown': ['Origin not declared', 'unknown'],
+};
+
+function render(r) {
+  const verdict = r.state + (r.trusted ? ' (trusted signer)' : '');
+  const [oLabel, oClass] = ORIGIN[r.ai_origin] || ORIGIN['unknown'];
+  const oRaw = r.source_type_raw ? ` <small>(${esc(r.source_type_raw)})</small>` : '';
+  out.innerHTML = `<div class="card">
+    <span class="verdict ${r.state}">${verdict}</span><br>
+    <span class="origin ${oClass}">${oLabel}${oRaw}</span>
+    <dl>
+      ${row('Created by', r.claim_generator)}
+      ${row('Signed by', r.issuer)}
+      ${row('Signed at', r.signed_time)}
+      ${row('Assertions', (r.assertions || []).join(', '))}
+      ${row('Detail', r.detail)}
+    </dl>
+  </div>`;
+}
+</script>
+</body>
+</html>
